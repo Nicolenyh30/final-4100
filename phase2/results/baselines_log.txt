@@ -1,0 +1,6 @@
+Full data: (395, 43), positive rate 0.329, 25 folds
+RF (scratch)   F1 0.513±0.081  AUC 0.688±0.062  (24.9s)
+GB             F1 0.448±0.089  AUC 0.672±0.052  (1.5s)
+LogReg         F1 0.496±0.054  AUC 0.677±0.047  (0.1s)
+kNN            F1 0.126±0.073  AUC 0.559±0.078  (0.1s)
+NaiveBayes     F1 0.438±0.095  AUC 0.659±0.058  (0.0s)

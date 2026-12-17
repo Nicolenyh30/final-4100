@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{../phase2/figures/}}
+
+\title{CS4100 Final Project, Phase 2\\[2pt]
+\large Predicting At-Risk Students: Feature Selection, Stacking and Online Learning}
+\author{Yihe Ni}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section{Overview}
+%=====================================================================
+
+The task is binary classification on the UCI Student Performance data (math course,
+$n=395$ students, 30 attributes) \cite{cortez2008}: a student is \emph{at risk} if the
+final grade $G3<10$ (32.9\% of students). The period grades G1, G2 and G3 are never used as
+features, because they (almost) reveal the label; the problem is therefore genuinely hard,
+since only demographic, family and behavioural attributes remain.
+After one-hot encoding, there are 43 features.
+
+\paragraph{Phase 1 recap.}
+Phase 1 implemented loading and preprocessing (one-hot encoding, imputation, $[0,1]$
+scaling), a scikit-learn \cite{sklearn} gradient boosting (GB) pipeline \cite{friedman2001},
+and a decision tree and random forest written from scratch with NumPy \cite{breiman2001}.
+The tree uses CART-style splits with Gini impurity
+$\mathrm{Gini}(S)=1-\sum_c p_c^2$, choosing the threshold split that maximises
+$\mathrm{Gini}(S)-\tfrac{|S_L|}{|S|}\mathrm{Gini}(S_L)-\tfrac{|S_R|}{|S|}\mathrm{Gini}(S_R)$.
+The implementation uses class weights $w_c=n/(2n_c)$ in the impurity calculation and
+leaf predictions; the child proportions in the split criterion above are therefore
+weighted sample proportions. The forest trains each tree on a bootstrap sample and
+predicts by majority vote. The experiments use \texttt{max\_features=None} and
+\texttt{min\_samples\_leaf=3}: all features are considered at each split, so this
+configuration is a bagged tree ensemble without random feature subsampling.
+These settings were explored on the same dataset during development; the reported
+scores should therefore be treated as exploratory rather than independent confirmation
+of a previously fixed model configuration.
+All 18 Phase 1 tests pass.
+
+\paragraph{Phase 2 scope (solo, 3 points required; 4 points attempted).}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Extension & AIMA section & Points\\
+\midrule
+Reduced dimensionality via feature selection & -- & 1\\
+Stacking (from-scratch RF + GB + logistic regression) & 19.8.3 & 1\\
+Online learning (weighted majority over a simulated stream) & 19.8.6 & 2\\
+\midrule
+Total & & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+All extensions are built \emph{on top of} the Phase 1 models: feature selection ranks
+features with the from-scratch forest, stacking uses the from-scratch forest and the GB
+pipeline as base learners, and the online learner aggregates the same models as experts.
+
+\paragraph{Evaluation protocol.}
+Everything uses the \textbf{full} dataset. With 395 rows a single 70/30 split is very noisy
+(the test fold has about 39 positives), so the offline model comparisons use
+\textbf{5-fold stratified cross-validation repeated 5 times} (25 folds, fixed seed). All
+models see exactly the same folds, so comparisons are \emph{paired}: for two methods we
+report the mean per-fold difference, on how many of the 25 folds the new method wins, and the
+two-sided Wilcoxon signed-rank $p$-value \cite{wilcoxon1945,demsar2006}. Because the
+folds overlap across repeats and many comparisons are made, these unadjusted $p$-values
+are descriptive evidence, not definitive significance tests. Feature selection and
+scaling are fit on training rows only, including inside the inner folds used for tuning
+and stacking. Metrics are $F_1$ of the at-risk class at threshold 0.5 and ROC-AUC.
+Online experiments instead use 20 arrival-order seeds per scenario and the cost defined
+in Section~\ref{sec:online}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{model_comparison.png}
+\caption{Cross-validated models on the full data (mean $\pm$ one fold standard deviation).
+Error bars describe fold variability, not confidence intervals. Dotted line: the Phase 1
+from-scratch random forest.}
+\label{fig:overview}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Model & $F_1$ & AUC & worst-fold $F_1$ & std $F_1$\\
+\midrule
+Majority-class dummy & 0.000 & 0.500 & -- & --\\
+GB (Phase 1) & 0.448 & 0.672 & 0.263 & 0.089\\
+RF from scratch (Phase 1) & 0.513 & 0.688 & 0.356 & 0.081\\
+Logistic regression (reference) & 0.496 & 0.677 & 0.400 & \textbf{0.054}\\
+\midrule
+Logistic regression + feature selection & \textbf{0.532} & 0.689 & 0.318 & 0.086\\
+Soft vote (RF, GB, LR) & 0.488 & \textbf{0.694} & 0.340 & 0.066\\
+Stack (RF, GB, LR) & 0.515 & 0.684 & \textbf{0.408} & 0.059\\
+Stack (RF, GB, LR) + FS for all & 0.519 & 0.689 & 0.356 & 0.067\\
+Stack (RF, GB, LR) + FS for LR & 0.519 & 0.686 & 0.370 & 0.070\\
+\bottomrule
+\end{tabular}
+\caption{Summary of cross-validated results (25 folds, full dataset).}
+\label{tab:summary}
+\end{table}
+
+\noindent\textbf{Headline.} Predictive performance without grade information is modest
+for the models tested. Feature selection improves the linear model's mean $F_1$, and
+stacking has similar mean $F_1$ to the forest with less fold-to-fold variability.
+Its $F_1$ improvements over GB and unweighted voting have unadjusted $p<0.05$;
+the improvement over logistic regression does not ($p=0.080$).
+In the simulated stream, refreshing experts as labels arrive reduces cost, while learned
+expert weights do not outperform uniform cost-sensitive voting.
+
+%=====================================================================
+\section{Extension 1: Reduced dimensionality via feature selection (1 pt)}
+%=====================================================================
+
+\subsection{Technique}
+Feature selection keeps a subset of the $d=43$ features. With $n\approx316$ training rows per
+fold, irrelevant features add variance: a linear model must estimate a weight for each, and
+noisy features can still win splits in trees \cite{guyon2003}. Four rankers were compared;
+each is fit inside the training fold:
+\begin{itemize}
+\item \textbf{Filter, mutual information} $I(X_j;Y)$ between each feature and the label.
+\item \textbf{Embedded, RF importance}: mean decrease in weighted Gini impurity in the
+from-scratch forest, $\mathrm{Imp}(j)=\sum_{\text{splits on } j} |S|\,\Delta\mathrm{Gini}$,
+averaged over trees and normalised (computed while growing our own trees).
+\item \textbf{Embedded, L1 logistic regression} (lasso \cite{tibshirani1996}): rank by
+$|\beta_j|$ of $\min_\beta -\ell(\beta)+\lambda\lVert\beta\rVert_1$ on standardised features.
+\item \textbf{Wrapper, recursive feature elimination (RFE)} \cite{guyon2002}: refit the
+from-scratch forest, drop the least important 20\% of the remaining features, repeat.
+\end{itemize}
+
+\subsection{Results}
+\paragraph{Top-$k$ curves (Figure~\ref{fig:fsgrid}).}
+Mutual information generally performs poorly at small $k$, although it is not the worst
+ranker in every configuration. The model-based rankers give more useful subsets for LR
+in this experiment.
+For logistic regression \emph{every} model-based ranker improves on all 43 features for
+$k$ between 12 and 20 (e.g.\ RFE, $k=16$: $F_1$ 0.496$\to$0.531, AUC 0.677$\to$0.700).
+GB gains a little $F_1$ at small $k$ with broadly similar AUC. The forest shows little
+benefit: RF-importance selection at $k=20$ reaches $F_1=0.515$, close to the full-feature
+baseline of 0.513, while aggressive selection generally hurts AUC. These grid results
+are exploratory and should not be used to choose and evaluate $k$ on the same folds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fs_grid.png}
+\caption{$F_1$ (top) and AUC (bottom) against the number of kept features for each ranker.
+Dashed: all 43 features.}
+\label{fig:fsgrid}
+\end{figure}
+
+\paragraph{Selecting features without using the outer test labels.}
+Reading the best $k$ off Figure~\ref{fig:fsgrid} would select on the test folds.
+Two alternatives were evaluated:
+\begin{enumerate}
+\item \textbf{Nested CV}: pick $k$ inside each training fold by 3-fold inner CV on $F_1$.
+Feature rankings are refit separately on each inner training fold. After selecting $k$,
+the ranker and model are refit on the full outer training fold before evaluation.
+Mean $F_1$ is 0.510 for RF ($-0.003$ versus baseline), 0.439 for GB ($-0.009$), and
+0.503 for LR ($+0.008$, unadjusted $p=0.69$). None shows a clear $F_1$ improvement.
+GB's AUC falls from 0.672 to 0.655 (unadjusted $p=0.042$).
+With only about 210 rows per inner training fold, the selected $k$ varies substantially:
+RF and LR choose values from 5 to 43, including the full feature set; GB chooses 5 to 30.
+\item \textbf{A tuning-free rule}: keep feature $j$ iff its RF importance exceeds the mean
+importance $1/d$. This rule does not tune $k$ and uses only training-fold labels.
+However, comparing several selection approaches on the same dataset still makes the
+overall analysis exploratory.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Model & metric & all 43 & selected ($\approx$12.3) & mean diff & folds won & $p$\\
+\midrule
+Logistic regression & $F_1$ & 0.496 & 0.532 & $+0.036$ & 20/25 & \textbf{0.009}\\
+                    & AUC   & 0.677 & 0.689 & $+0.012$ & 15/25 & 0.29\\
+GB (Phase 1)        & $F_1$ & 0.448 & 0.452 & $+0.004$ & 11/25 (2 ties) & 0.98\\
+                    & AUC   & 0.672 & 0.670 & $-0.002$ & 13/25 & 0.79\\
+RF scratch (Phase 1)& $F_1$ & 0.513 & 0.490 & $-0.023$ & 8/25 & 0.08\\
+                    & AUC   & 0.688 & 0.680 & $-0.009$ & 11/25 & 0.31\\
+\bottomrule
+\end{tabular}
+\caption{Importance $>$ mean rule (features selected with the from-scratch forest inside
+every training fold).}
+\label{tab:fsrule}
+\end{table}
+
+The rule keeps on average 12.3 of 43 features (a 72\% reduction). For logistic regression
+the mean gain is +0.036 $F_1$, with wins on 20 of 25 folds (unadjusted $p=0.009$).
+For GB, similar predictive performance is reached with less than a third of the input
+features; the cost of fitting the selector must also be considered before claiming a
+runtime improvement. The forest performs slightly worse. One possible explanation is
+that removing features discards useful split alternatives; tree diversity was not
+measured, so this is an interpretation rather than an established mechanism.
+
+\paragraph{Which features matter (Figure~\ref{fig:fsfreq}).} \texttt{failures},
+\texttt{goout} and \texttt{absences} are kept in every fold, followed by \texttt{freetime},
+\texttt{health}, \texttt{age}, \texttt{Fedu}, \texttt{schoolsup}, \texttt{studytime},
+\texttt{famrel} and \texttt{Walc} ($\geq$80\% of folds). The school, address, guardian and
+most job/reason indicators are almost never kept. Past failures being the most stable
+predictor agrees with the original study \cite{cortez2008}. Note that RF importance is biased
+towards features with many distinct values (\texttt{absences}, \texttt{age}), so the
+ranking should not be read as causal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{fs_frequency.png}
+\caption{Selection stability of the importance $>$ mean rule over the 25 training folds.}
+\label{fig:fsfreq}
+\end{figure}
+
+%=====================================================================
+\section{Extension 2: Stacking (1 pt)}
+%=====================================================================
+
+\subsection{Technique}
+Stacked generalisation \cite{wolpert1992} (AIMA 19.8.3 \cite{aima}) trains a level-1
+\emph{meta-learner} on the predictions of level-0 \emph{base learners}. Our implementation
+(\texttt{phase2/stacking.py}) is written by hand so that the from-scratch forest can be a
+base learner:
+\begin{enumerate}
+\item Split the training fold into $K=5$ inner folds. For each inner fold, train every base
+learner $h_m$ on the other four and predict the held-out rows, giving out-of-fold
+probabilities $z_{im}=h_m^{(-k(i))}(x_i)$.
+\item Fit the meta-learner, a class-weighted logistic regression on the logits,
+$P(y=1\mid z)=\sigma\big(w_0+\sum_m w_m \log\tfrac{z_m}{1-z_m}\big)$.
+\item Refit every base learner on the whole training fold; at test time feed their
+probabilities through the meta-learner.
+\end{enumerate}
+Out-of-fold predictions prevent the meta-learner from relying on overly optimistic
+in-sample predictions. For variants with feature selection, each selector is fitted
+only on the inner training rows used by its base learner.
+Base learners: the from-scratch RF and the GB pipeline (Phase 1) and an $L_2$ logistic
+regression (required minimum), plus Gaussian naive Bayes and $k$-NN in a larger variant.
+Ablations: \emph{soft vote} (plain average of the same three probabilities, i.e.\ fixed equal
+weights) and stacking combined with extension 1.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\begin{tabular}{llccc}
+\toprule
+Stack (RF, GB, LR) vs & metric & mean diff & folds won & $p$\\
+\midrule
+GB (Phase 1)          & $F_1$ & $+0.067$ & 20/25 & $<0.001$\\
+                      & AUC   & $+0.012$ & 15/25 & 0.09\\
+Logistic regression   & $F_1$ & $+0.019$ & 15/25 (2 ties) & 0.08\\
+Soft vote (RF,GB,LR)  & $F_1$ & $+0.027$ & 17/25 & 0.014\\
+                      & AUC   & $-0.010$ & 8/25 & 0.047\\
+RF scratch (Phase 1)  & $F_1$ & $+0.002$ & 12/25 & 0.68\\
+                      & AUC   & $-0.004$ & 12/25 & 0.57\\
+\bottomrule
+\end{tabular}
+\caption{Paired comparisons of the required stacking configuration.}
+\label{tab:stack}
+\end{table}
+
+\begin{itemize}
+\item Stacking improves on the Phase 1 GB model ($+0.067$ $F_1$, 20/25 folds) and
+unweighted averaging ($+0.027$, 17/25 folds). Its improvement over logistic regression
+is smaller ($+0.019$, $p=0.080$). The mean meta-coefficients (RF 0.40, LR 0.21,
+GB 0.06 on the logit scale) indicate that the fitted combination places more weight
+on RF and LR than on GB; coefficients alone do not establish each model's independent
+predictive contribution.
+\item Stacking reaches similar mean $F_1$ to the best base model, the forest
+($+0.002$, $p=0.68$), without improving AUC. Combining these particular models
+therefore does not demonstrate an improvement over the strongest individual baseline.
+\item A benefit relative to the forest is lower fold-to-fold variability: the standard
+deviation falls from 0.081 to 0.059, and worst-fold $F_1$ rises from 0.356 to 0.408.
+Logistic regression has a still smaller standard deviation (0.054), so stacking is
+not the most stable of all models tested.
+\item Adding more learners hurts slightly (all 5: $F_1$ 0.503): $k$-NN is a poor model here
+($F_1$ 0.13) and receives a negative coefficient. The larger stack's lower mean score
+does not by itself establish which additional learner caused the difference.
+\item \textbf{Combination with extension 1.} Applying the selection rule to every base learner
+gives mean $F_1$/AUC of 0.519/0.689. Applying it only to LR gives 0.519/0.686
+and shifts the mean meta-coefficients towards LR (RF 0.31, LR 0.41).
+Neither configuration shows a clear $F_1$ improvement over the plain stack:
+the all-base variant gains 0.004 ($p=0.83$), and the LR-only variant gains 0.005
+($p=0.69$). Selecting fewer features therefore has model-dependent benefits and
+does not establish a further predictive gain for the combined model.
+\end{itemize}
+
+%=====================================================================
+\section{Extension 3: Online learning (2 pts)}
+\label{sec:online}
+%=====================================================================
+
+\subsection{Problem setting}
+We simulate a prediction system receiving student records before their labels are revealed.
+This is a data-stream experiment, not a validated enrolment-time deployment: some
+attributes, such as accumulated absences, may not be available at enrolment.
+A school starts with a labelled
+\emph{base cohort} of 60 students; the remaining 335 students then arrive one at a time, in
+batches of 25 (``terms''). For each arriving student the system predicts at risk / not at
+risk, then the true label is revealed. Two arrival orders are used: (a) random order,
+20 seeds; (b) a \emph{school shift}: all Gabriel Pereira students arrive first and all
+Mousinho da Silveira students last (20 seeds), to test a change in population.
+
+\paragraph{Cost.} With plain 0/1 mistakes, the expert ``never flag anyone'' makes only
+about 33\% mistakes while identifying none of the at-risk students. This illustrates
+why the objective must reflect the intended use. Missing an at-risk student
+is worse than an unnecessary check-in, so we use the loss
+\[
+\ell(\hat y, y)=\begin{cases}1 & \hat y=0,\ y=1 \ \text{(missed at-risk student)}\\
+0.5 & \hat y=1,\ y=0 \ \text{(false alarm)}\\ 0 & \text{otherwise,}\end{cases}
+\]
+whose ratio roughly matches the class ratio (and the class weights of Phase 1). $F_1$ is
+reported too but is misleading here: always flagging everyone already scores $F_1=0.50$.
+
+\subsection{Technique: learning from expert advice}
+AIMA 19.8.6 \cite{aima} treats online learning as predicting with the advice of $K$ experts
+\cite{littlestone1994}. Our $K=7$ experts are the from-scratch RF, GB, logistic regression,
+naive Bayes, $k$-NN, ``always at risk'' and ``never at risk''. Each expert $k$ has weight
+$w_k$ (initially $1/K$). After each label, every expert is penalised in proportion to its
+loss, which generalises the weighted-majority update ($w_k\leftarrow\beta w_k$ after a
+mistake) to losses in $[0,1]$ (the Hedge form \cite{freund1997}):
+\[
+w_k \leftarrow w_k\,\beta^{\,\ell(\hat y_k, y)},\qquad 0<\beta\le 1 .
+\]
+\emph{Weighted majority (WM)}: with $q=\sum_{k:\hat y_k=1}w_k/\sum_k w_k$ the weight share
+voting ``at risk'', predict at risk iff its expected cost is not larger,
+$(1-q)\cdot0.5\le q\cdot1$. \emph{Randomized WM (RWM)}: follow one expert drawn with
+probability $w_k/\sum w$; its expected total loss satisfies \cite{aima,freund1997}
+\[
+\mathbb{E}[L_{\mathrm{RWM}}]\le \frac{L^*\ln(1/\beta)+\ln K}{1-\beta},
+\]
+where $L^*$ is the loss of the best expert in hindsight. $\beta=1$ never changes the weights
+and gives an un-weighted cost-sensitive vote, used as an ablation.
+
+Two further design dimensions are compared: \textbf{static} experts (trained once on the base
+cohort) versus \textbf{refreshed} experts (retrained on all revealed labels after every
+batch), and the realistic alternative to WM, \textbf{select-on-base}: pick the expert with
+the lowest 5-fold CV cost on the base cohort and follow it.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{random order} & \multicolumn{2}{c}{school shift}\\
+Learner (total cost on 335 arrivals, lower is better) & static & refresh & static & refresh\\
+\midrule
+RF scratch (Phase 1)   & 93.4 & 84.2 & 96.6 & 83.3\\
+GB (Phase 1)           & 94.0 & 88.7 & 95.0 & 89.8\\
+Logistic regression    & 95.7 & 87.6 & 94.6 & 87.2\\
+Naive Bayes            & 106.2 & 92.2 & 106.4 & 92.3\\
+$k$-NN                 & 108.6 & 109.4 & 107.4 & 110.4\\
+Always / never at risk & 112.2 / 110.7 & same & 112.5 / 110.0 & same\\
+\midrule
+Best expert in hindsight (per seed) & -- & 83.0 & -- & 82.4\\
+Select-on-base         & -- & 93.2 & -- & 91.0\\
+WM, $\beta=0.5$        & 95.4 & 88.1 & 95.1 & 86.6\\
+RWM, $\beta=0.5$ (expected) & -- & 89.4 & -- & 88.8\\
+Uniform cost-sensitive vote ($\beta=1$) & -- & 85.1 & -- & 84.2\\
+\bottomrule
+\end{tabular}
+\caption{Mean total cost over 20 seeds per scenario.}
+\label{tab:online}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{online_curves_random.png}
+\caption{One random-order stream. Left: cumulative cost; WM (black) follows the best
+experts from the start. Right: WM weights; the trivial experts and $k$-NN are discarded
+within $\sim$150 students, while RF, GB and LR keep non-negligible weight.}
+\label{fig:online}
+\end{figure}
+
+\paragraph{1. Updating online is the largest effect.} Retraining the experts as labels
+arrive lowers the cost of every reasonable expert (RF $-9.2$, LR $-8.2$, NB $-13.9$, GB
+$-5.4$ in random order; RF better in 20/20 seeds, $p<10^{-3}$), and lowers the WM cost from
+95.4 to 88.1 (14/20 seeds, $p=0.002$). With a base cohort of 60, the static models are badly
+under-trained; the online system keeps improving as the school accumulates data.
+
+\paragraph{2. WM is close to the best expert without knowing it.} The best expert differs
+from seed to seed, and the select-on-base strategy often guesses wrong: in 2 of 20 random
+seeds it even chose a trivial expert (cost $>110$). WM reduces the cost relative to
+select-on-base by 5.1 (13/20 seeds, $p=0.053$; school shift $-4.4$, $p=0.11$) and its regret
+against the best expert in hindsight is only $88.1-83.0=5.1$, far below the worst-case
+guarantee: the RWM bound evaluates to 119 while RWM's expected cost is 89.4.
+
+\paragraph{3. Learning the weights is not what helps most here.} The $\beta$ sweep
+(Figure~\ref{fig:beta}) shows that slower learning is better and the un-weighted
+cost-sensitive vote ($\beta=1$) is best (85.1 vs.\ 88.1, $p=0.004$). WM's guarantee is
+relative to the \emph{best single expert}, and with $\beta=0.5$ the weight quickly
+concentrates on whichever good expert was luckiest so far. Here the three good experts are
+almost equally good and make partly different errors, so averaging them beats selecting one,
+the same lesson as in the stacking extension. The two trivial experts cancel each other in
+the uniform vote, so it is not hurt by them. WM's advantage is robustness to bad
+experts: it reduced their weight to $<10^{-5}$ (Figure~\ref{fig:online}), whereas a uniform
+vote would degrade if many poor experts were added.
+
+\paragraph{4. School shift.} Under the school-shift order the results are nearly the same
+(WM 86.6, RF 83.3). The school indicator is not among the important features
+(Figure~\ref{fig:fsfreq}), so the MS students are not a strong distribution change for these
+models. However, similar aggregate costs alone do not establish how quickly the models
+adapt after the school boundary; that would require a separate local analysis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{online_beta.png}
+\caption{Mean WM cost as a function of $\beta$; dashed lines: best expert in hindsight.}
+\label{fig:beta}
+\end{figure}
+
+%=====================================================================
+\section{Discussion and limitations}
+%=====================================================================
+\begin{itemize}
+\item \textbf{Limited predictive performance.} RF, GB, LR and their combinations reach
+AUC around 0.67--0.70 without G1/G2. This describes the models tested, not a proven
+ceiling for the dataset. Repeated folds expose variability, but overlapping samples,
+development choices and multiple comparisons limit the strength of statistical claims.
+\item \textbf{Combining versus selecting.} In the stream, uniform cost-sensitive voting
+outperforms WM with $\beta=0.5$, while the refreshed forest has lower mean cost than
+either. Offline, stacking improves on soft voting in $F_1$ but has lower AUC.
+There is no single combination rule that wins on every metric.
+\item \textbf{Threshold.} Offline $F_1$ uses threshold 0.5. RF and LR are class-weighted;
+GB and naive Bayes are not. Threshold tuning inside training folds is a possible future
+extension, but its benefit would need to be evaluated. WM instead uses the
+cost-sensitive voting threshold specified above.
+\item \textbf{Simulation.} Experts are refreshed after batches, but WM weights are
+updated after each revealed label. A real delay in cohort outcomes would delay both
+updates and is not modeled here. Feature availability at prediction time also requires
+validation before any practical use.
+\end{itemize}
+
+\paragraph{Reproducibility.} Code: \texttt{student\_project/student\_project.py} (Phase 1),
+\texttt{phase2/} (Phase 2). \texttt{phase2/run\_all.sh} regenerates every table and figure
+from \texttt{datasets/student-mat.csv} (about one hour on a laptop); raw per-fold results are
+in \texttt{phase2/results/}.
+
+%=====================================================================
+\section{Reflection}
+%=====================================================================
+% Based on the author's reflections; course assignments are distinguished from this project.
+
+\paragraph{What was your favorite part of the project?}
+My favorite aspect of the project was putting learning algorithms into practice and
+seeing how their behavior relates to the theory. I particularly enjoyed this kind of
+hands-on learning in the course's Pacman reinforcement learning assignment, where an
+agent's decisions made the relationship between the environment, rewards, and feedback
+much easier to understand. In this final project, the online learning experiment
+provided a related opportunity to examine learning from feedback: predictions are made
+before labels are revealed, and the new information is then used to update the system.
+The two settings are different---the student predictor does not take actions that
+change its environment---but both connect abstract update rules to observable behavior.
+That connection is what makes implementing AI algorithms interesting to me.
+
+\paragraph{What was your least favorite part of the project?}
+The aspect I found most demanding was translating mathematical understanding into
+correct, reliable code. For this project, that challenge is especially relevant to
+the from-scratch decision tree and random forest: understanding the split criterion
+is only part of the work, since the implementation also has to handle recursion,
+stopping conditions, and predictions consistently. This connects to a difficulty I
+encountered earlier in the course with variable elimination and particle filtering.
+Even when I understood the probability calculations, implementation mistakes and
+boundary cases could make debugging time-consuming. Those inference algorithms were
+not part of this final project, but they made me more aware of the same gap between
+knowing a formula and being able to implement and verify it. Developing a more
+systematic approach to debugging remains an important goal for me.
+
+\paragraph{On what topic from the course did your perspective change the most? Did your
+opinion of its usefulness go up or down after using it in the project?}
+Reinforcement learning changed my perspective on AI the most. Before the course,
+I mainly associated AI with training on large amounts of existing data. MDPs and
+Q-learning showed me that an agent can also learn a policy by interacting with an
+environment and receiving rewards. My opinion of its usefulness increased, especially
+for robotics and autonomous decision-making, where an action can affect what happens
+next. Working on the student prediction project helped me place that idea in context:
+a classifier learns to predict risk, and an online predictor can improve as new labels
+arrive, but neither automatically learns which intervention would help a student.
+That would require a separate decision-making model with actions and consequences.
+The contrast helped me understand more precisely when reinforcement learning is
+appropriate and how it differs from the predictive learning used in this project.
+
+\paragraph{If you had more time, which implemented item would you improve, and how?}
+I would improve the implementation of the Phase 1 decision tree and random forest.
+As a Computer Science and Mathematics student, I want to connect my understanding of
+an algorithm's mathematical logic with the ability to implement it independently,
+analyze its performance, and debug it efficiently. I would work through small examples
+by hand and compare the intermediate split calculations and predictions with the
+program's output. I would also examine edge cases and measure where training spends
+the most time before attempting optimizations. Using the same evaluation protocol
+after each change would help me check whether an implementation improvement preserves
+predictive behavior. My goal would be both a more efficient implementation and a
+clearer understanding of why the code behaves as it does.
+
+\paragraph{If you had more time, what new scope item or technique would you try, and why?}
+I would like to try deep reinforcement learning, particularly a Deep Q-Network (DQN).
+I am currently getting involved in robotics-related research, and I want to understand
+how the basic algorithms from this course extend to more complex control and autonomous
+decision-making tasks. For this project, the resource-allocation extension would be a
+natural starting point: a simulated agent could choose among student-support actions
+under a limited budget. I would first establish a simple MDP and a tabular Q-learning
+baseline, then investigate a DQN if the state space became large enough to justify
+function approximation. Comparing the two would help me understand both the benefits
+and additional difficulties of using a neural network to estimate action values.
+That experience would support my longer-term interest in applying reinforcement
+learning to robotics.
+
+%=====================================================================
+\begin{thebibliography}{99}
+%=====================================================================
+\bibitem{aima} S. Russell and P. Norvig. \emph{Artificial Intelligence: A Modern Approach},
+4th ed. Pearson, 2021. (Sections 19.8 and 20.1.)
+
+\bibitem{cortez2008} P. Cortez and A. Silva. Using data mining to predict secondary school
+student performance. In \emph{Proc. 5th Future Business Technology Conference (FUBUTEC)},
+pp.~5--12, 2008. Dataset: UCI Machine Learning Repository, ``Student Performance''.
+
+\bibitem{breiman2001} L. Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem{friedman2001} J. H. Friedman. Greedy function approximation: a gradient boosting
+machine. \emph{Annals of Statistics}, 29(5):1189--1232, 2001.
+
+\bibitem{wolpert1992} D. H. Wolpert. Stacked generalization. \emph{Neural Networks},
+5(2):241--259, 1992.
+
+\bibitem{littlestone1994} N. Littlestone and M. K. Warmuth. The weighted majority algorithm.
+\emph{Information and Computation}, 108(2):212--261, 1994.
+
+\bibitem{freund1997} Y. Freund and R. E. Schapire. A decision-theoretic generalization of
+on-line learning and an application to boosting. \emph{Journal of Computer and System
+Sciences}, 55(1):119--139, 1997.
+
+\bibitem{guyon2003} I. Guyon and A. Elisseeff. An introduction to variable and feature
+selection. \emph{Journal of Machine Learning Research}, 3:1157--1182, 2003.
+
+\bibitem{guyon2002} I. Guyon, J. Weston, S. Barnhill and V. Vapnik. Gene selection for cancer
+classification using support vector machines. \emph{Machine Learning}, 46:389--422, 2002.
+
+\bibitem{tibshirani1996} R. Tibshirani. Regression shrinkage and selection via the lasso.
+\emph{Journal of the Royal Statistical Society B}, 58(1):267--288, 1996.
+
+\bibitem{wilcoxon1945} F. Wilcoxon. Individual comparisons by ranking methods.
+\emph{Biometrics Bulletin}, 1(6):80--83, 1945.
+
+\bibitem{demsar2006} J. Dem\v{s}ar. Statistical comparisons of classifiers over multiple data
+sets. \emph{Journal of Machine Learning Research}, 7:1--30, 2006.
+
+\bibitem{sklearn} F. Pedregosa et al. Scikit-learn: machine learning in Python.
+\emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

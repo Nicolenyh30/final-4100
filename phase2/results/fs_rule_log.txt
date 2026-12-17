@@ -1,0 +1,29 @@
+[D] importance > mean rule
+          model metric  all_features  selected  mean_n_features  mean_diff  wins  ties   n  p_wilcoxon
+0  RF (scratch)     f1        0.5130    0.4904            12.32    -0.0226     8     0  25      0.0755
+1  RF (scratch)    auc        0.6883    0.6797            12.32    -0.0086    11     0  25      0.3123
+2            GB     f1        0.4479    0.4517            12.32     0.0038    11     2  25      0.9757
+3            GB    auc        0.6720    0.6698            12.32    -0.0022    13     0  25      0.7915
+4        LogReg     f1        0.4957    0.5318            12.32     0.0361    20     0  25      0.0088
+5        LogReg    auc        0.6774    0.6890            12.32     0.0115    15     0  25      0.2939
+          feature  times_selected  fraction
+0        failures            25.0      1.00
+1           goout            25.0      1.00
+2        absences            25.0      1.00
+3        freetime            24.0      0.96
+4          health            23.0      0.92
+5             age            22.0      0.88
+6            Fedu            21.0      0.84
+7   schoolsup_yes            21.0      0.84
+8       studytime            21.0      0.84
+9          famrel            21.0      0.84
+10           Walc            20.0      0.80
+11          sex_M            14.0      0.56
+12           Medu            11.0      0.44
+13  Mjob_services            10.0      0.40
+14  reason_course             7.0      0.28
+15   romantic_yes             5.0      0.20
+16           Dalc             3.0      0.12
+17     famsup_yes             3.0      0.12
+18   Mjob_at_home             2.0      0.08
+19   internet_yes             1.0      0.04

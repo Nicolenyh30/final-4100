@@ -1,0 +1,70 @@
+[B] fold 0: RF (scratch) k=16, GB k=16, LogReg k=8
+[B] fold 1: RF (scratch) k=20, GB k=5, LogReg k=16
+[B] fold 2: RF (scratch) k=8, GB k=8, LogReg k=16
+[B] fold 3: RF (scratch) k=12, GB k=16, LogReg k=16
+[B] fold 4: RF (scratch) k=43, GB k=5, LogReg k=30
+[B] fold 5: RF (scratch) k=5, GB k=16, LogReg k=5
+[B] fold 6: RF (scratch) k=5, GB k=16, LogReg k=12
+[B] fold 7: RF (scratch) k=20, GB k=5, LogReg k=12
+[B] fold 8: RF (scratch) k=20, GB k=5, LogReg k=5
+[B] fold 9: RF (scratch) k=20, GB k=5, LogReg k=5
+[B] fold 10: RF (scratch) k=16, GB k=30, LogReg k=5
+[B] fold 11: RF (scratch) k=43, GB k=30, LogReg k=20
+[B] fold 12: RF (scratch) k=20, GB k=8, LogReg k=43
+[B] fold 13: RF (scratch) k=8, GB k=8, LogReg k=16
+[B] fold 14: RF (scratch) k=16, GB k=16, LogReg k=8
+[B] fold 15: RF (scratch) k=12, GB k=8, LogReg k=16
+[B] fold 16: RF (scratch) k=43, GB k=5, LogReg k=8
+[B] fold 17: RF (scratch) k=16, GB k=16, LogReg k=12
+[B] fold 18: RF (scratch) k=12, GB k=12, LogReg k=12
+[B] fold 19: RF (scratch) k=43, GB k=5, LogReg k=8
+[B] fold 20: RF (scratch) k=30, GB k=20, LogReg k=12
+[B] fold 21: RF (scratch) k=5, GB k=5, LogReg k=12
+[B] fold 22: RF (scratch) k=8, GB k=12, LogReg k=5
+[B] fold 23: RF (scratch) k=5, GB k=5, LogReg k=5
+[B] fold 24: RF (scratch) k=16, GB k=5, LogReg k=43
+          model metric   no_FS  nested_FS  mean_diff  wins  ties   n  p_wilcoxon  median_k
+0  RF (scratch)     f1  0.5130     0.5098    -0.0032    11     2  25      0.7843      16.0
+1  RF (scratch)    auc  0.6883     0.6952     0.0068    15     0  25      0.4842      16.0
+2            GB     f1  0.4479     0.4389    -0.0090    10     0  25      0.5602       8.0
+3            GB    auc  0.6720     0.6550    -0.0170     8     0  25      0.0422       8.0
+4        LogReg     f1  0.4957     0.5032     0.0075    12     2  25      0.6926      12.0
+5        LogReg    auc  0.6774     0.6741    -0.0033    12     2  25      0.8314      12.0
+model         k_chosen
+GB            5           10
+              16           6
+              8            4
+              12           2
+              30           2
+              20           1
+LogReg        12           6
+              5            6
+              16           5
+              8            4
+              43           2
+              20           1
+              30           1
+RF (scratch)  16           5
+              20           5
+              5            4
+              43           4
+              12           3
+              8            3
+              30           1
+          feature  times_in_top16  fraction
+35  schoolsup_yes            25.0      1.00
+5        failures            25.0      1.00
+7        freetime            25.0      1.00
+8           goout            25.0      1.00
+10           Walc            25.0      1.00
+11         health            25.0      1.00
+12       absences            25.0      1.00
+0             age            24.0      0.96
+2            Fedu            24.0      0.96
+4       studytime            23.0      0.92
+6          famrel            23.0      0.92
+14          sex_M            19.0      0.76
+1            Medu            19.0      0.76
+21  Mjob_services            15.0      0.60
+28  reason_course            11.0      0.44
+42   romantic_yes            11.0      0.44

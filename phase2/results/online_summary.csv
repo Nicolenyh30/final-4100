@@ -1,0 +1,87 @@
+scenario,metric,learner,mode,mean,std
+random,cost,RF (scratch),static,93.45,8.300126822112894
+random,cost,RF (scratch),refresh,84.225,4.455850677834469
+random,f1,RF (scratch),refresh,0.4819521758707962,0.0290085255031895
+random,cost,GB,static,94.05,9.479756825661944
+random,cost,GB,refresh,88.675,5.068673136869358
+random,f1,GB,refresh,0.4312618967799284,0.040532841447107386
+random,cost,LogReg,static,95.725,7.029028157726022
+random,cost,LogReg,refresh,87.575,3.070551981921852
+random,f1,LogReg,refresh,0.4877489087881287,0.022144057656865383
+random,cost,NaiveBayes,static,106.15,9.067147175089683
+random,cost,NaiveBayes,refresh,92.225,4.953666903362971
+random,f1,NaiveBayes,refresh,0.45188509835931967,0.02747031317912173
+random,cost,kNN,static,108.6,5.616235862493481
+random,cost,kNN,refresh,109.425,4.107999256905585
+random,f1,kNN,refresh,0.1211098605965935,0.04427828512556242
+random,cost,Always at-risk,static,112.15,1.606729270091393
+random,cost,Always at-risk,refresh,112.15,1.606729270091393
+random,f1,Always at-risk,refresh,0.4966723720567157,0.010850694250447388
+random,cost,Never at-risk,static,110.7,3.213458540182786
+random,cost,Never at-risk,refresh,110.7,3.213458540182786
+random,f1,Never at-risk,refresh,0.0,0.0
+random,cost,Select-on-base,refresh,93.15,11.718294289384936
+random,f1,Select-on-base,refresh,0.40266159327193707,0.15865862259866167
+random,cost,Best expert (hindsight),refresh,83.0,3.170588522490323
+random,cost,WM b=0.1,refresh,88.625,4.817389006724001
+random,cost,RWM b=0.1,refresh,89.31699651956913,4.245170414488791
+random,f1,WM b=0.1,refresh,0.4711920910753629,0.029524689462541703
+random,cost,WM b=0.3,refresh,88.45,5.218640678022946
+random,cost,RWM b=0.3,refresh,89.26200775598875,3.927867747256922
+random,f1,WM b=0.3,refresh,0.4763604109784234,0.03328839533871176
+random,cost,WM b=0.5,refresh,88.1,4.764451699828638
+random,cost,RWM b=0.5,refresh,89.35851057869046,3.524646580848006
+random,f1,WM b=0.5,refresh,0.4797381101166196,0.03130724226332571
+random,cost,WM b=0.5,static,95.45,10.371900297894966
+random,cost,WM b=0.7,refresh,86.475,4.592542582102102
+random,cost,RWM b=0.7,refresh,89.96188192623012,3.071377664734427
+random,f1,WM b=0.7,refresh,0.49023939642076614,0.027364877259025654
+random,cost,WM b=0.9,refresh,85.675,3.81573956410191
+random,cost,RWM b=0.9,refresh,93.07268064600343,2.4355287300979658
+random,f1,WM b=0.9,refresh,0.493227792746739,0.0291635569915502
+random,cost,WM b=1.0,refresh,85.125,3.0082124435058035
+random,cost,RWM b=1.0,refresh,97.85357142857143,1.7327444502155966
+random,f1,WM b=1.0,refresh,0.494619398664957,0.024018528886025455
+school_shift,cost,RF (scratch),static,96.55,5.553329963563351
+school_shift,cost,RF (scratch),refresh,83.3,4.873127170621821
+school_shift,f1,RF (scratch),refresh,0.4914023944620853,0.03129850754487902
+school_shift,cost,GB,static,94.975,6.802621398750399
+school_shift,cost,GB,refresh,89.775,3.743327396848958
+school_shift,f1,GB,refresh,0.4214341872508555,0.029520203191505258
+school_shift,cost,LogReg,static,94.575,5.089398165226467
+school_shift,cost,LogReg,refresh,87.2,3.6685003389453446
+school_shift,f1,LogReg,refresh,0.49374315976838823,0.020765742877946764
+school_shift,cost,NaiveBayes,static,106.375,10.81650176934834
+school_shift,cost,NaiveBayes,refresh,92.275,4.932371587145904
+school_shift,f1,NaiveBayes,refresh,0.4482628040740666,0.019146336197308562
+school_shift,cost,kNN,static,107.45,4.7707993371959665
+school_shift,cost,kNN,refresh,110.4,3.851178903578542
+school_shift,f1,kNN,refresh,0.1070302473833515,0.04100539288341226
+school_shift,cost,Always at-risk,static,112.475,1.2924375175775829
+school_shift,cost,Always at-risk,refresh,112.475,1.2924375175775829
+school_shift,f1,Always at-risk,refresh,0.49450289496383715,0.008750095702374257
+school_shift,cost,Never at-risk,static,110.05,2.584875035155166
+school_shift,cost,Never at-risk,refresh,110.05,2.584875035155166
+school_shift,f1,Never at-risk,refresh,0.0,0.0
+school_shift,cost,Select-on-base,refresh,91.05,9.90600562125931
+school_shift,f1,Select-on-base,refresh,0.46127087394260435,0.03494076362182971
+school_shift,cost,Best expert (hindsight),refresh,82.35,3.886887538486559
+school_shift,cost,WM b=0.1,refresh,88.325,5.287211482734344
+school_shift,cost,RWM b=0.1,refresh,88.81106364667339,5.092025601545026
+school_shift,f1,WM b=0.1,refresh,0.4645254567751304,0.03936063933085802
+school_shift,cost,WM b=0.3,refresh,87.925,5.247242383536228
+school_shift,cost,RWM b=0.3,refresh,88.70646516247768,4.717809725929136
+school_shift,f1,WM b=0.3,refresh,0.4715849363647976,0.03647737424138081
+school_shift,cost,WM b=0.5,refresh,86.65,4.642764602894997
+school_shift,cost,RWM b=0.5,refresh,88.764765774332,4.228612262524053
+school_shift,f1,WM b=0.5,refresh,0.4822164006759874,0.030279962415621094
+school_shift,cost,WM b=0.5,static,95.075,4.899718037000217
+school_shift,cost,WM b=0.7,refresh,85.15,3.7208516286067175
+school_shift,cost,RWM b=0.7,refresh,89.4546975969889,3.478927789497739
+school_shift,f1,WM b=0.7,refresh,0.4942190361642589,0.021917218758958606
+school_shift,cost,WM b=0.9,refresh,84.825,3.7984588287467607
+school_shift,cost,RWM b=0.9,refresh,92.9229822690284,2.4656229241552894
+school_shift,f1,WM b=0.9,refresh,0.49917665387909765,0.01983929157697853
+school_shift,cost,WM b=1.0,refresh,84.175,3.499154033101204
+school_shift,cost,RWM b=1.0,refresh,97.925,1.8290934111649193
+school_shift,f1,WM b=1.0,refresh,0.5018512269381779,0.019355061156510256

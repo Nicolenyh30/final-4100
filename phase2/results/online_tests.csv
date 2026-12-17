@@ -1,0 +1,27 @@
+scenario,WM vs,mean cost reduction,seeds WM better,ties,n,p_wilcoxon
+random,Select-on-base|refresh,5.05,13,1,20,0.05316444532618329
+random,WM b=1.0|refresh,-2.975,5,0,20,0.003984515278846154
+random,WM b=0.5|static,7.35,14,0,20,0.001800184226422232
+random,RF (scratch)|refresh,-3.875,2,0,20,0.0006252650515410493
+random,GB|refresh,0.575,11,2,20,0.6471977023795585
+random,LogReg|refresh,-0.525,9,1,20,0.8088811894269107
+random,[refresh vs static] RF (scratch),9.225,20,0,20,8.832385863081276e-05
+random,[refresh vs static] GB,5.375,14,0,20,0.026278695681594348
+random,[refresh vs static] LogReg,8.15,18,0,20,0.00023485877954798756
+random,[refresh vs static] NaiveBayes,13.925,18,0,20,6.29425048828125e-05
+random,[refresh vs static] kNN,-0.825,9,1,20,0.41925752036387354
+random,[refresh vs static] Always at-risk,0.0,0,20,20,1.0
+random,[refresh vs static] Never at-risk,0.0,0,20,20,1.0
+school_shift,Select-on-base|refresh,4.4,10,0,20,0.10824217256251893
+school_shift,WM b=1.0|refresh,-2.475,7,0,20,0.059167829466570676
+school_shift,WM b=0.5|static,8.425,18,0,20,0.00041638528786438106
+school_shift,RF (scratch)|refresh,-3.35,1,0,20,0.0007076939543478109
+school_shift,GB|refresh,3.125,12,0,20,0.06163477503439104
+school_shift,LogReg|refresh,0.55,12,0,20,0.708249691994299
+school_shift,[refresh vs static] RF (scratch),13.25,20,0,20,8.807368035275506e-05
+school_shift,[refresh vs static] GB,5.2,16,0,20,0.0033662688114565356
+school_shift,[refresh vs static] LogReg,7.375,17,1,20,0.00021272451668886432
+school_shift,[refresh vs static] NaiveBayes,14.1,18,0,20,0.0001880373560999227
+school_shift,[refresh vs static] kNN,-2.95,5,3,20,0.008523858228846038
+school_shift,[refresh vs static] Always at-risk,0.0,0,20,20,1.0
+school_shift,[refresh vs static] Never at-risk,0.0,0,20,20,1.0

@@ -1,0 +1,64 @@
+Stack (RF,GB,LR)                              F1 0.515±0.059  AUC 0.684±0.060  (142s)
+Stack (all 5)                                 F1 0.503±0.068  AUC 0.680±0.053  (143s)
+Stack (RF,GB,LR) + FS(all bases)              F1 0.519±0.067  AUC 0.689±0.062  (131s)
+Stack (RF,GB,LR) + FS(LR only)                F1 0.519±0.070  AUC 0.686±0.062  (221s)
+                                     f1           auc       
+                                   mean    std   mean    std
+model                                                       
+GB                                0.448  0.089  0.672  0.052
+LogReg                            0.496  0.054  0.677  0.047
+NaiveBayes                        0.438  0.095  0.659  0.058
+RF (scratch)                      0.513  0.081  0.688  0.062
+Soft vote (RF,GB,LR)              0.488  0.066  0.694  0.054
+Stack (RF,GB,LR)                  0.515  0.059  0.684  0.060
+Stack (RF,GB,LR) + FS(LR only)    0.519  0.070  0.686  0.062
+Stack (RF,GB,LR) + FS(all bases)  0.519  0.067  0.689  0.062
+Stack (all 5)                     0.503  0.068  0.680  0.053
+kNN                               0.126  0.073  0.559  0.078
+                               model                    vs metric  mean_diff  wins  ties   n  p_wilcoxon
+0                   Stack (RF,GB,LR)          RF (scratch)     f1     0.0019    12     0  25      0.6766
+1                   Stack (RF,GB,LR)          RF (scratch)    auc    -0.0042    12     0  25      0.5720
+2                   Stack (RF,GB,LR)                    GB     f1     0.0670    20     0  25      0.0000
+3                   Stack (RF,GB,LR)                    GB    auc     0.0122    15     0  25      0.0903
+4                   Stack (RF,GB,LR)                LogReg     f1     0.0192    15     2  25      0.0803
+5                   Stack (RF,GB,LR)                LogReg    auc     0.0067    16     0  25      0.2584
+6                   Stack (RF,GB,LR)  Soft vote (RF,GB,LR)     f1     0.0271    17     0  25      0.0136
+7                   Stack (RF,GB,LR)  Soft vote (RF,GB,LR)    auc    -0.0099     8     1  25      0.0470
+8                      Stack (all 5)          RF (scratch)     f1    -0.0099    11     0  25      0.2304
+9                      Stack (all 5)          RF (scratch)    auc    -0.0081    12     0  25      0.3892
+10                     Stack (all 5)                    GB     f1     0.0553    19     0  25      0.0018
+11                     Stack (all 5)                    GB    auc     0.0082    14     0  25      0.2878
+12                     Stack (all 5)                LogReg     f1     0.0075    14     0  25      0.4908
+13                     Stack (all 5)                LogReg    auc     0.0028    14     0  25      0.6570
+14                     Stack (all 5)  Soft vote (RF,GB,LR)     f1     0.0153    14     1  25      0.1702
+15                     Stack (all 5)  Soft vote (RF,GB,LR)    auc    -0.0138     7     0  25      0.0273
+16                     Stack (all 5)      Stack (RF,GB,LR)     f1    -0.0117    10     1  25      0.4237
+17                     Stack (all 5)      Stack (RF,GB,LR)    auc    -0.0039    12     1  25      0.6997
+18  Stack (RF,GB,LR) + FS(all bases)          RF (scratch)     f1     0.0057    12     0  25      0.9357
+19  Stack (RF,GB,LR) + FS(all bases)          RF (scratch)    auc     0.0002    15     0  25      0.8532
+20  Stack (RF,GB,LR) + FS(all bases)                    GB     f1     0.0708    22     1  25      0.0003
+21  Stack (RF,GB,LR) + FS(all bases)                    GB    auc     0.0165    19     0  25      0.0255
+22  Stack (RF,GB,LR) + FS(all bases)                LogReg     f1     0.0231    16     0  25      0.0451
+23  Stack (RF,GB,LR) + FS(all bases)                LogReg    auc     0.0111    15     0  25      0.3123
+24  Stack (RF,GB,LR) + FS(all bases)  Soft vote (RF,GB,LR)     f1     0.0309    19     0  25      0.0147
+25  Stack (RF,GB,LR) + FS(all bases)  Soft vote (RF,GB,LR)    auc    -0.0055    12     1  25      0.7103
+26  Stack (RF,GB,LR) + FS(all bases)      Stack (RF,GB,LR)     f1     0.0038    14     0  25      0.8325
+27  Stack (RF,GB,LR) + FS(all bases)      Stack (RF,GB,LR)    auc     0.0044    14     0  25      0.4908
+28    Stack (RF,GB,LR) + FS(LR only)          RF (scratch)     f1     0.0064    13     0  25      0.8119
+29    Stack (RF,GB,LR) + FS(LR only)          RF (scratch)    auc    -0.0028    16     0  25      0.6528
+30    Stack (RF,GB,LR) + FS(LR only)                    GB     f1     0.0715    21     0  25      0.0000
+31    Stack (RF,GB,LR) + FS(LR only)                    GB    auc     0.0135    16     0  25      0.0802
+32    Stack (RF,GB,LR) + FS(LR only)                LogReg     f1     0.0237    17     1  25      0.0520
+33    Stack (RF,GB,LR) + FS(LR only)                LogReg    auc     0.0081    16     0  25      0.5602
+34    Stack (RF,GB,LR) + FS(LR only)  Soft vote (RF,GB,LR)     f1     0.0316    18     1  25      0.0061
+35    Stack (RF,GB,LR) + FS(LR only)  Soft vote (RF,GB,LR)    auc    -0.0085    10     0  25      0.2060
+36    Stack (RF,GB,LR) + FS(LR only)      Stack (RF,GB,LR)     f1     0.0045    12     1  25      0.6892
+37    Stack (RF,GB,LR) + FS(LR only)      Stack (RF,GB,LR)    auc     0.0014    14     1  25      0.6682
+                                  RF (scratch)     GB  ...  NaiveBayes    kNN
+model                                                  ...                   
+Stack (RF,GB,LR)                         0.405  0.063  ...         NaN    NaN
+Stack (RF,GB,LR) + FS(LR only)           0.308  0.063  ...         NaN    NaN
+Stack (RF,GB,LR) + FS(all bases)         0.186  0.024  ...         NaN    NaN
+Stack (all 5)                            0.406  0.070  ...       0.013 -0.289
+
+[4 rows x 5 columns]

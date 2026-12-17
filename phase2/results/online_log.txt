@@ -1,0 +1,96 @@
+Matplotlib is building the font cache; this may take a moment.
+[random] seed 0: WM 85.0  best 83.5  select-on-base 90.5 (GB)
+[random] seed 1: WM 95.5  best 88.0  select-on-base 99.0 (NaiveBayes)
+[random] seed 2: WM 85.5  best 83.5  select-on-base 90.0 (LogReg)
+[random] seed 3: WM 89.0  best 84.0  select-on-base 89.5 (NaiveBayes)
+[random] seed 4: WM 93.0  best 86.5  select-on-base 117.0 (kNN)
+[random] seed 5: WM 91.5  best 84.0  select-on-base 89.5 (GB)
+[random] seed 6: WM 81.5  best 78.5  select-on-base 78.5 (GB)
+[random] seed 7: WM 99.5  best 88.5  select-on-base 88.5 (LogReg)
+[random] seed 8: WM 87.0  best 79.5  select-on-base 90.0 (LogReg)
+[random] seed 9: WM 94.0  best 82.5  select-on-base 82.5 (RF (scratch))
+[random] seed 10: WM 86.0  best 82.0  select-on-base 93.5 (NaiveBayes)
+[random] seed 11: WM 86.5  best 82.5  select-on-base 82.5 (LogReg)
+[random] seed 12: WM 86.0  best 84.0  select-on-base 84.0 (RF (scratch))
+[random] seed 13: WM 84.5  best 80.0  select-on-base 84.5 (GB)
+[random] seed 14: WM 81.5  best 80.0  select-on-base 86.0 (GB)
+[random] seed 15: WM 88.0  best 86.5  select-on-base 91.0 (LogReg)
+[random] seed 16: WM 87.5  best 80.5  select-on-base 111.0 (Never at-risk)
+[random] seed 17: WM 91.0  best 85.5  select-on-base 115.0 (Always at-risk)
+[random] seed 18: WM 82.0  best 76.5  select-on-base 86.5 (LogReg)
+[random] seed 19: WM 87.5  best 84.0  select-on-base 114.0 (kNN)
+[random] hedge bound mean 119.0 vs RWM expected cost 89.4
+{'LogReg': 6, 'GB': 5, 'NaiveBayes': 3, 'kNN': 2, 'RF (scratch)': 2, 'Never at-risk': 1, 'Always at-risk': 1}
+[school_shift] seed 0: WM 93.0  best 85.5  select-on-base 96.5 (LogReg)
+[school_shift] seed 1: WM 79.5  best 76.5  select-on-base 91.5 (NaiveBayes)
+[school_shift] seed 2: WM 88.5  best 83.5  select-on-base 88.0 (NaiveBayes)
+[school_shift] seed 3: WM 79.5  best 77.0  select-on-base 77.0 (RF (scratch))
+[school_shift] seed 4: WM 90.0  best 86.5  select-on-base 92.0 (LogReg)
+[school_shift] seed 5: WM 81.0  best 77.0  select-on-base 77.0 (RF (scratch))
+[school_shift] seed 6: WM 81.5  best 79.0  select-on-base 88.5 (GB)
+[school_shift] seed 7: WM 86.5  best 83.0  select-on-base 113.0 (Always at-risk)
+[school_shift] seed 8: WM 91.0  best 86.0  select-on-base 89.5 (GB)
+[school_shift] seed 9: WM 86.0  best 84.0  select-on-base 84.0 (RF (scratch))
+[school_shift] seed 10: WM 86.5  best 80.5  select-on-base 97.5 (NaiveBayes)
+[school_shift] seed 11: WM 90.5  best 84.0  select-on-base 89.5 (GB)
+[school_shift] seed 12: WM 81.0  best 78.0  select-on-base 85.5 (GB)
+[school_shift] seed 13: WM 88.0  best 83.0  select-on-base 83.0 (GB)
+[school_shift] seed 14: WM 85.5  best 78.5  select-on-base 114.5 (Always at-risk)
+[school_shift] seed 15: WM 92.5  best 86.0  select-on-base 99.0 (NaiveBayes)
+[school_shift] seed 16: WM 93.0  best 90.5  select-on-base 92.0 (GB)
+[school_shift] seed 17: WM 86.5  best 83.5  select-on-base 92.5 (GB)
+[school_shift] seed 18: WM 81.5  best 79.5  select-on-base 79.5 (RF (scratch))
+[school_shift] seed 19: WM 91.5  best 85.5  select-on-base 91.0 (RF (scratch))
+[school_shift] hedge bound mean 118.1 vs RWM expected cost 88.8
+{'GB': 7, 'RF (scratch)': 5, 'NaiveBayes': 4, 'LogReg': 2, 'Always at-risk': 2}
+scenario                 random        school_shift       
+mode                    refresh static      refresh static
+learner                                                   
+Always at-risk            112.2  112.2        112.5  112.5
+Best expert (hindsight)    83.0    NaN         82.4    NaN
+GB                         88.7   94.0         89.8   95.0
+LogReg                     87.6   95.7         87.2   94.6
+NaiveBayes                 92.2  106.2         92.3  106.4
+Never at-risk             110.7  110.7        110.0  110.0
+RF (scratch)               84.2   93.4         83.3   96.6
+RWM b=0.1                  89.3    NaN         88.8    NaN
+RWM b=0.3                  89.3    NaN         88.7    NaN
+RWM b=0.5                  89.4    NaN         88.8    NaN
+RWM b=0.7                  90.0    NaN         89.5    NaN
+RWM b=0.9                  93.1    NaN         92.9    NaN
+RWM b=1.0                  97.9    NaN         97.9    NaN
+Select-on-base             93.2    NaN         91.0    NaN
+WM b=0.1                   88.6    NaN         88.3    NaN
+WM b=0.3                   88.4    NaN         87.9    NaN
+WM b=0.5                   88.1   95.4         86.6   95.1
+WM b=0.7                   86.5    NaN         85.2    NaN
+WM b=0.9                   85.7    NaN         84.8    NaN
+WM b=1.0                   85.1    NaN         84.2    NaN
+kNN                       109.4  108.6        110.4  107.4
+        scenario                               WM vs  mean cost reduction  seeds WM better  ties   n  p_wilcoxon
+0         random              Select-on-base|refresh                5.050               13     1  20      0.0532
+1         random                    WM b=1.0|refresh               -2.975                5     0  20      0.0040
+2         random                     WM b=0.5|static                7.350               14     0  20      0.0018
+3         random                RF (scratch)|refresh               -3.875                2     0  20      0.0006
+4         random                          GB|refresh                0.575               11     2  20      0.6472
+5         random                      LogReg|refresh               -0.525                9     1  20      0.8089
+6         random    [refresh vs static] RF (scratch)                9.225               20     0  20      0.0001
+7         random              [refresh vs static] GB                5.375               14     0  20      0.0263
+8         random          [refresh vs static] LogReg                8.150               18     0  20      0.0002
+9         random      [refresh vs static] NaiveBayes               13.925               18     0  20      0.0001
+10        random             [refresh vs static] kNN               -0.825                9     1  20      0.4193
+11        random  [refresh vs static] Always at-risk                0.000                0    20  20      1.0000
+12        random   [refresh vs static] Never at-risk                0.000                0    20  20      1.0000
+13  school_shift              Select-on-base|refresh                4.400               10     0  20      0.1082
+14  school_shift                    WM b=1.0|refresh               -2.475                7     0  20      0.0592
+15  school_shift                     WM b=0.5|static                8.425               18     0  20      0.0004
+16  school_shift                RF (scratch)|refresh               -3.350                1     0  20      0.0007
+17  school_shift                          GB|refresh                3.125               12     0  20      0.0616
+18  school_shift                      LogReg|refresh                0.550               12     0  20      0.7082
+19  school_shift    [refresh vs static] RF (scratch)               13.250               20     0  20      0.0001
+20  school_shift              [refresh vs static] GB                5.200               16     0  20      0.0034
+21  school_shift          [refresh vs static] LogReg                7.375               17     1  20      0.0002
+22  school_shift      [refresh vs static] NaiveBayes               14.100               18     0  20      0.0002
+23  school_shift             [refresh vs static] kNN               -2.950                5     3  20      0.0085
+24  school_shift  [refresh vs static] Always at-risk                0.000                0    20  20      1.0000
+25  school_shift   [refresh vs static] Never at-risk                0.000                0    20  20      1.0000
